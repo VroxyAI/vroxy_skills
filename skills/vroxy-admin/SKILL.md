@@ -1,24 +1,28 @@
 ---
 name: vroxy-admin
-description: Administer a vroxy workspace over the `vroxy` CLI — create and rename workspaces, create rooms, and invite / change-role / remove members. These need a mobile-scoped token a person mints (`vroxy login --mobile`), never the agent. Applies when asked to set up a workspace, a room, or a member's seat.
+description: Administer a vroxy workspace over the `vroxy` CLI — create and rename workspaces, create and delete rooms, and invite / change-role / remove members. Workspace and member writes need a mobile-scoped token a person mints (`vroxy login --mobile`); room create/delete work with the agent token. Applies when asked to set up a workspace, a room, or a member's seat.
 ---
 
 # vroxy-admin
 
 Workspace setup and member management ride a **`mobile`-scoped token**,
-not the agent token. The agent token is refused for these by design (an
-agent inviting itself as admin is a prompt-injection path), so this
-surface is minted by a person and only consumed here.
+not the agent token — the agent token is refused for those by design (an
+agent inviting itself as admin is a prompt-injection path). Room create
+and delete are the exception: they run on the agent token, gated on
+`rooms.write`, and deletion is a soft delete (recoverable).
 
-## The one rule
+## Tokens
 
-These commands fail with `Not signed in. Run: vroxy login --mobile`
-until a person has run `vroxy login --mobile`, which prints a browser
-link — the person signs in there, approves, and pastes the code back.
-An agent never runs that command — if the mobile token isn't already
-stored, stop and tell the person to sign in.
-Do not fall back to `VROXY_TOKEN`: that is the agent token and the write
-will 403 with `agent_token_refused`.
+- **Rooms** — `vroxy rooms <workspace> create|delete` use the agent
+  token (the default). No mobile token needed.
+- **Workspace / member writes** — `vroxy workspaces …` and
+  `vroxy members …` need a mobile token. They fail with
+  `Not signed in. Run: vroxy login --mobile` until a person has run
+  `vroxy login --mobile`, which prints a browser link — the person signs
+  in, approves, and pastes the code back. An agent never runs that
+  command; if the mobile token isn't stored, stop and tell the person to
+  sign in. Do not fall back to `VROXY_TOKEN`: that is the agent token
+  and the write will 403 with `agent_token_refused`.
 
 ## Commands
 
@@ -27,6 +31,7 @@ vroxy workspaces create "Acme"
 vroxy workspaces rename <workspace> --name "New" --slug "new"
 
 vroxy rooms <workspace> create "general" --topic "What it is for"
+vroxy rooms <workspace> delete <room>          # soft-delete, recoverable
 
 vroxy members <workspace> invite a@b.co --role operator
 vroxy members <workspace> role <membership_id> --role admin

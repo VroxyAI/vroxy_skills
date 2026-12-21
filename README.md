@@ -45,7 +45,7 @@ is confirmed.
 | `vroxy-tools` | custom bot tools |
 | `vroxy-support` | support chats, visitors, client errors |
 | `vroxy-dispatch` | agent targets, plan usage, dispatch status |
-| `vroxy-admin` | create/rename workspaces, create rooms, invite / role / remove members (mobile token) |
+| `vroxy-admin` | create/rename workspaces, create/delete rooms, invite / role / remove members |
 
 ## The walls
 
@@ -64,5 +64,7 @@ Workspace setup and member management (`vroxy-admin`) ride a
 **separately-minted `mobile` token** — `vroxy login --mobile`, which
 prints a browser link the person signs into and approves. The agent
 never mints it; it only consumes a token the person already stored.
+Room create and delete are the one exception: they run on the agent
+token, gated on `rooms.write`, and room deletion is a soft delete.
 Creating a dispatch agent has no mobile endpoint at all and stays an
 app action.
